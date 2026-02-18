@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loan Categories — SmartLoan</title>
+    <meta name="description"
+        content="Explore emergency loan categories for students: academic fees, medical, living expenses, education assets, and travel." />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+        .cat-hero {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.08) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: var(--radius-xl);
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .cat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .cat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .cat-header {
+            padding: 2rem 2rem 1.5rem;
+            position: relative;
+        }
+
+        .cat-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .cat-limit-badge {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            padding: 0.375rem 0.875rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .cat-body {
+            padding: 0 2rem 2rem;
+        }
+
+        .cat-meta {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+
+        .cat-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .cat-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            padding: 0.25rem 0.625rem;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        .cat-bar {
+            height: 4px;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+        }
+
+        .limit-display {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .limit-amount {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+        }
+
+        .comparison-table th {
+            text-align: left;
+            padding: 0.875rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .comparison-table td {
+            padding: 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .risk-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .cat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-orbs"></div>
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">
+            <div class="nav-logo-icon">🎓</div>
+            <span class="nav-logo-text">SmartLoan</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="verify.html">Verify</a></li>
+            <li><a href="categories.html" class="active">Loan Types</a></li>
+            <li><a href="eligibility.html">AI Check</a></li>
+            <li><a href="loan.html">Apply</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="education.html">Learn</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+        <div class="nav-cta">
+            <span id="nav-trust-score" class="badge badge-green" style="display:none">0</span>
+            <a href="loan.html" class="btn btn-primary btn-sm">Apply Now</a>
+        </div>
+        <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="../index.html">🏠 Home</a>
+        <a href="verify.html">🎓 Verify Identity</a>
+        <a href="categories.html">📋 Loan Categories</a>
+        <a href="eligibility.html">🤖 AI Eligibility</a>
+        <a href="loan.html">💰 Apply for Loan</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="education.html">📚 Financial Education</a>
+        <a href="about.html">ℹ️ About</a>
+    </div>
+
+    <div class="page-wrapper">
+        <section class="section">
+            <div class="cat-hero animate-fade-up">
+                <div class="eyebrow"
+                    style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.8rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-light);margin-bottom:0.75rem">
+                    Module 2</div>
+                <h1 class="heading-lg mb-2">Emergency Loan <span class="text-gradient">Categories</span></h1>
+                <p class="text-muted" style="max-width:560px;margin:0 auto 1.5rem">
+                    Every loan category has defined limits, tenures, and usage restrictions — preventing misuse and
+                    promoting responsible borrowing.
+                </p>
+                <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+                    <span class="badge badge-green">✅ Purpose-Restricted</span>
+                    <span class="badge badge-primary">⏳ Short Tenure</span>
+                    <span class="badge badge-orange">💰 Defined Limits</span>
+                    <span class="badge badge-teal">🔒 Usage Tagged</span>
+                </div>
+            </div>
+
+            <!-- Category Cards -->
+            <div class="cat-grid">
+                <!-- Academic Fees -->
+                <div class="cat-card animate-on-scroll" onclick="selectCategory('academic')">
+                    <div class="cat-bar" style="background:linear-gradient(90deg,#6366f1,#8b5cf6)"></div>
+                    <div class="cat-header">
+                        <span class="cat-emoji">📚</span>
+                        <div class="cat-limit-badge" style="color:#818cf8">Max ₹10,000</div>
+                        <h2 class="heading-md mb-1">Academic Fees</h2>
+                        <p class="text-muted text-sm">For exam fees, textbooks, online courses, and certifications</p>
+                    </div>
+                    <div class="cat-body">
+                        <div class="limit-display">
+                            <div>
+                                <div class="text-muted text-xs mb-1">Loan Range</div>
+                                <div class="limit-amount text-gradient">₹500 – ₹10,000</div>
+                            </div>
+                            <div style="text-align:right">
+                                <div class="text-muted text-xs mb-1">Tenure Options</div>
+                                <div style="font-weight:600">30 / 60 days</div>
+                            </div>
+                        </div>
+                        <div class="cat-meta">
+                            <span class="badge badge-primary">📖 Exam Fees</span>
+                            <span class="badge badge-primary">📗 Books</span>
+                            <span class="badge badge-primary">🎓 Certifications</span>
+                            <span class="badge badge-primary">💻 Online Courses</span>
+                        </div>
+                        <div class="cat-tags">
+                            <span class="cat-tag">🟢 Low Risk</span>
+                            <span class="cat-tag">📋 Receipt Required</span>
+                            <span class="cat-tag">🏦 Direct to Institute</span>
+                        </div>
+                        <a href="loan.html?cat=academic" class="btn btn-primary btn-full btn-sm">Apply for Academic Loan
+                            →</a>
+                    </div>
+                </div>
+
+                <!-- Medical -->
+                <div class="cat-card animate-on-scroll delay-1" onclick="selectCategory('medical')">
+                    <div class="cat-bar" style="background:linear-gradient(90deg,#ef4444,#f97316)"></div>
+                    <div class="cat-header">
+                        <span class="cat-emoji">🏥</span>
+                        <div class="cat-limit-badge" style="color:#f87171">Max ₹10,000</div>
+                        <h2 class="heading-md mb-1">Medical Emergency</h2>
+                        <p class="text-muted text-sm">For hospital bills, medicines, diagnostic tests, and health
+                            emergencies</p>
+                    </div>
+                    <div class="cat-body">
+                        <div class="limit-display">
+                            <div>
+                                <div class="text-muted text-xs mb-1">Loan Range</div>
+                                <div class="limit-amount"
+                                    style="background:linear-gradient(135deg,#ef4444,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+                                    ₹500 – ₹10,000</div>
+                            </div>
+                            <div style="text-align:right">
+                                <div class="text-muted text-xs mb-1">Tenure Options</div>
+                                <div style="font-weight:600">30 / 60 days</div>
+                            </div>
+                        </div>
+                        <div class="cat-meta">
+                            <span class="badge badge-red">🏥 Hospital Bills</span>
+                            <span class="badge badge-red">💊 Medicines</span>
+                            <span class="badge badge-red">🩺 Diagnostics</span>
+                        </div>
+                        <div class="cat-tags">
+                            <span class="cat-tag">🔴 Priority Processing</span>
+                            <span class="cat-tag">📋 Bill Upload</span>
+                            <span class="cat-tag">⚡ 30-min Disbursal</span>
+                        </div>
+                        <div class="alert alert-danger" style="margin-bottom:1rem;font-size:0.8rem">
+                            ⚡ Medical loans processed in 30 minutes — fastest category
+                        </div>
+                        <a href="loan.html?cat=medical" class="btn btn-full btn-sm"
+                            style="background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;border:none;border-radius:var(--radius-full);padding:0.5rem 1rem;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center">Apply
+                            for Medical Loan →</a>
+                    </div>
+                </div>
+
+                <!-- Living Expenses -->
+                <div class="cat-card animate-on-scroll delay-2" onclick="selectCategory('living')">
+                    <div class="cat-bar" style="background:linear-gradient(90deg,#f59e0b,#eab308)"></div>
+                    <div class="cat-header">
+                        <span class="cat-emoji">🏠</span>
+                        <div class="cat-limit-badge" style="color:#fbbf24">Max ₹5,000</div>
+                        <h2 class="heading-md mb-1">Living Expenses</h2>
+                        <p class="text-muted text-sm">For hostel rent, food, utilities, and basic living needs</p>
+                    </div>
+                    <div class="cat-body">
+                        <div class="limit-display">
+                            <div>
+                                <div class="text-muted text-xs mb-1">Loan Range</div>
+                                <div class="limit-amount"
+                                    style="background:linear-gradient(135deg,#f59e0b,#eab308);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+                                    ₹500 – ₹5,000</div>
+                            </div>
+                            <div style="text-align:right">
+                                <div class="text-muted text-xs mb-1">Tenure Options</div>
+                                <div style="font-weight:600">14 / 30 days</div>
+                            </div>
+                        </div>
+                        <div class="cat-meta">
+                            <span class="badge badge-orange">🏠 Hostel Rent</span>
+                            <span class="badge badge-orange">🍽️ Food</span>
+                            <span class="badge badge-orange">💡 Utilities</span>
+                        </div>
+                        <div class="cat-tags">
+                            <span class="cat-tag">🟡 Medium Risk</span>
+                            <span class="cat-tag">📊 Expense Tracking</span>
+                            <span class="cat-tag">🔄 Recurring Check</span>
+                        </div>
+                        <a href="loan.html?cat=living" class="btn btn-full btn-sm"
+                            style="background:linear-gradient(135deg,#f59e0b,#eab308);color:#fff;border:none;border-radius:var(--radius-full);padding:0.5rem 1rem;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center">Apply
+                            for Living Loan →</a>
+                    </div>
+                </div>
+
+                <!-- Education Assets -->
+                <div class="cat-card animate-on-scroll" onclick="selectCategory('assets')">
+                    <div class="cat-bar" style="background:linear-gradient(90deg,#14b8a6,#3b82f6)"></div>
+                    <div class="cat-header">
+                        <span class="cat-emoji">💻</span>
+                        <div class="cat-limit-badge" style="color:#2dd4bf">Max ₹10,000</div>
+                        <h2 class="heading-md mb-1">Education Assets</h2>
+                        <p class="text-muted text-sm">For laptops, software licenses, lab equipment, and study tools</p>
+                    </div>
+                    <div class="cat-body">
+                        <div class="limit-display">
+                            <div>
+                                <div class="text-muted text-xs mb-1">Loan Range</div>
+                                <div class="limit-amount"
+                                    style="background:linear-gradient(135deg,#14b8a6,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+                                    ₹500 – ₹10,000</div>
+                            </div>
+                            <div style="text-align:right">
+                                <div class="text-muted text-xs mb-1">Tenure Options</div>
+                                <div style="font-weight:600">60 days</div>
+                            </div>
+                        </div>
+                        <div class="cat-meta">
+                            <span class="badge badge-teal">💻 Laptop</span>
+                            <span class="badge badge-teal">🖥️ Software</span>
+                            <span class="badge badge-teal">🔬 Lab Tools</span>
+                        </div>
+                        <div class="cat-tags">
+                            <span class="cat-tag">🟢 Low Risk</span>
+                            <span class="cat-tag">📦 Asset Verification</span>
+                            <span class="cat-tag">📸 Purchase Proof</span>
+                        </div>
+                        <a href="loan.html?cat=assets" class="btn btn-full btn-sm"
+                            style="background:linear-gradient(135deg,#14b8a6,#3b82f6);color:#fff;border:none;border-radius:var(--radius-full);padding:0.5rem 1rem;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center">Apply
+                            for Asset Loan →</a>
+                    </div>
+                </div>
+
+                <!-- Travel -->
+                <div class="cat-card animate-on-scroll delay-1" onclick="selectCategory('travel')">
+                    <div class="cat-bar" style="background:linear-gradient(90deg,#8b5cf6,#ec4899)"></div>
+                    <div class="cat-header">
+                        <span class="cat-emoji">🚍</span>
+                        <div class="cat-limit-badge" style="color:#c084fc">Max ₹3,000</div>
+                        <h2 class="heading-md mb-1">Travel</h2>
+                        <p class="text-muted text-sm">For exam travel, internship commute, and campus-related trips</p>
+                    </div>
+                    <div class="cat-body">
+                        <div class="limit-display">
+                            <div>
+                                <div class="text-muted text-xs mb-1">Loan Range</div>
+                                <div class="limit-amount"
+                                    style="background:linear-gradient(135deg,#8b5cf6,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+                                    ₹500 – ₹3,000</div>
+                            </div>
+                            <div style="text-align:right">
+                                <div class="text-muted text-xs mb-1">Tenure Options</div>
+                                <div style="font-weight:600">7 / 14 days</div>
+                            </div>
+                        </div>
+                        <div class="cat-meta">
+                            <span class="badge badge-pink">🚂 Train/Bus</span>
+                            <span class="badge badge-pink">✈️ Exam Travel</span>
+                            <span class="badge badge-pink">🏢 Internship</span>
+                        </div>
+                        <div class="cat-tags">
+                            <span class="cat-tag">🟡 Short Tenure</span>
+                            <span class="cat-tag">🎫 Ticket Proof</span>
+                            <span class="cat-tag">📍 Route Verified</span>
+                        </div>
+                        <a href="loan.html?cat=travel" class="btn btn-full btn-sm"
+                            style="background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;border:none;border-radius:var(--radius-full);padding:0.5rem 1rem;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center">Apply
+                            for Travel Loan →</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="card mt-4 animate-on-scroll">
+                <h2 class="heading-md mb-3">📊 Category Comparison</h2>
+                <div style="overflow-x:auto">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Max Amount</th>
+                                <th>Tenure</th>
+                                <th>Processing</th>
+                                <th>Risk Level</th>
+                                <th>Usage Tag</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span style="margin-right:0.5rem">📚</span>Academic Fees</td>
+                                <td style="font-weight:700;color:#818cf8">₹10,000</td>
+                                <td>30 / 60 days</td>
+                                <td>2–4 hours</td>
+                                <td><span class="risk-dot" style="background:#10b981"></span>Low</td>
+                                <td><span class="cat-tag">Education</span></td>
+                            </tr>
+                            <tr>
+                                <td><span style="margin-right:0.5rem">🏥</span>Medical</td>
+                                <td style="font-weight:700;color:#f87171">₹10,000</td>
+                                <td>30 / 60 days</td>
+                                <td>30 minutes</td>
+                                <td><span class="risk-dot" style="background:#10b981"></span>Low</td>
+                                <td><span class="cat-tag">Healthcare</span></td>
+                            </tr>
+                            <tr>
+                                <td><span style="margin-right:0.5rem">🏠</span>Living Expenses</td>
+                                <td style="font-weight:700;color:#fbbf24">₹5,000</td>
+                                <td>14 / 30 days</td>
+                                <td>2–4 hours</td>
+                                <td><span class="risk-dot" style="background:#f59e0b"></span>Medium</td>
+                                <td><span class="cat-tag">Living</span></td>
+                            </tr>
+                            <tr>
+                                <td><span style="margin-right:0.5rem">💻</span>Education Assets</td>
+                                <td style="font-weight:700;color:#2dd4bf">₹10,000</td>
+                                <td>60 days</td>
+                                <td>4–6 hours</td>
+                                <td><span class="risk-dot" style="background:#10b981"></span>Low</td>
+                                <td><span class="cat-tag">Asset</span></td>
+                            </tr>
+                            <tr>
+                                <td><span style="margin-right:0.5rem">🚍</span>Travel</td>
+                                <td style="font-weight:700;color:#c084fc">₹3,000</td>
+                                <td>7 / 14 days</td>
+                                <td>1–2 hours</td>
+                                <td><span class="risk-dot" style="background:#f59e0b"></span>Medium</td>
+                                <td><span class="cat-tag">Travel</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="eligibility.html" class="btn btn-primary btn-lg">🤖 Check AI Eligibility →</a>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>© 2026 SmartLoan · <a href="../index.html">Home</a> · <a href="about.html">About</a></p>
+    </footer>
+    <div id="toast-container"></div>
+    <script src="../js/app.js"></script>
+    <script>
+        function selectCategory(cat) {
+            State.set('selectedCategory', cat);
+            showToast('Category selected: ' + cat + '. Checking eligibility...', 'info');
+            setTimeout(() => { window.location.href = 'eligibility.html?cat=' + cat; }, 1000);
+        }
+        document.getElementById('hamburger')?.addEventListener('click', () => {
+            document.getElementById('mobile-nav')?.classList.toggle('open');
+        });
+    </script>
+</body>
+
+</html>

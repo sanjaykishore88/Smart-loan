@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apply for Loan — SmartLoan</title>
+    <meta name="description"
+        content="Apply for an instant micro-loan. Choose your amount, tenure, and disbursement method with full transparency." />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+        .loan-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        .loan-form-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+        }
+
+        .summary-panel {
+            position: sticky;
+            top: 88px;
+        }
+
+        .amount-display {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .amount-big {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tenure-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tenure-btn {
+            padding: 0.875rem 0.5rem;
+            text-align: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .tenure-btn:hover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .tenure-btn.selected {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-light);
+        }
+
+        .tenure-btn .tenure-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .disburse-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .disburse-btn {
+            padding: 1rem 0.5rem;
+            text-align: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .disburse-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .disburse-btn.selected {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.15);
+        }
+
+        .disburse-icon {
+            font-size: 1.75rem;
+            margin-bottom: 0.375rem;
+        }
+
+        .disburse-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .disclosure-box {
+            background: rgba(245, 158, 11, 0.06);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .disclosure-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.875rem;
+        }
+
+        .disclosure-row:last-child {
+            border-bottom: none;
+        }
+
+        .cooling-banner {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.875rem;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-total {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: rgba(5, 8, 22, 0.95);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .success-overlay.show {
+            display: flex;
+        }
+
+        .success-icon {
+            font-size: 5rem;
+            animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes successPop {
+            from {
+                transform: scale(0);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .loan-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-panel {
+                position: static;
+            }
+
+            .tenure-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-orbs"></div>
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">
+            <div class="nav-logo-icon">🎓</div>
+            <span class="nav-logo-text">SmartLoan</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="verify.html">Verify</a></li>
+            <li><a href="categories.html">Loan Types</a></li>
+            <li><a href="eligibility.html">AI Check</a></li>
+            <li><a href="loan.html" class="active">Apply</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="education.html">Learn</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+        <div class="nav-cta">
+            <span id="nav-trust-score" class="badge badge-green" style="display:none">0</span>
+        </div>
+        <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="../index.html">🏠 Home</a>
+        <a href="verify.html">🎓 Verify Identity</a>
+        <a href="categories.html">📋 Loan Categories</a>
+        <a href="eligibility.html">🤖 AI Eligibility</a>
+        <a href="loan.html">💰 Apply for Loan</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="education.html">📚 Financial Education</a>
+        <a href="about.html">ℹ️ About</a>
+    </div>
+
+    <div class="page-wrapper">
+        <section class="section">
+            <div class="section-header animate-fade-up">
+                <div class="eyebrow">Module 4 · Instant Micro Loan</div>
+                <h1 class="heading-lg">Apply for <span class="text-gradient">Your Loan</span></h1>
+                <p class="text-muted mt-2">Configure your loan, review the full disclosure, and receive funds instantly.
+                </p>
+            </div>
+
+            <div class="loan-layout">
+                <!-- Left: Loan Form -->
+                <div class="loan-form-card animate-fade-up delay-1">
+                    <!-- Amount -->
+                    <h3 class="heading-sm mb-3">💰 Loan Amount</h3>
+                    <div class="amount-display">
+                        <div class="amount-big" id="amount-big">₹2,500</div>
+                        <div class="text-muted text-sm mt-1">Drag to adjust</div>
+                    </div>
+                    <input type="range" class="range-slider" id="loan-amount" min="500" max="10000" step="500"
+                        value="2500" oninput="updateLoan()" />
+                    <div
+                        style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);margin-top:4px;margin-bottom:2rem">
+                        <span>₹500</span><span>₹2,500</span><span>₹5,000</span><span>₹7,500</span><span>₹10,000</span>
+                    </div>
+
+                    <!-- Category -->
+                    <h3 class="heading-sm mb-2">📋 Loan Category</h3>
+                    <div class="form-group">
+                        <select class="form-select" id="loan-cat" onchange="updateLoan()">
+                            <option value="academic">📚 Academic Fees</option>
+                            <option value="medical">🏥 Medical Emergency</option>
+                            <option value="living">🏠 Living Expenses</option>
+                            <option value="assets">💻 Education Assets</option>
+                            <option value="travel">🚍 Travel</option>
+                        </select>
+                    </div>
+
+                    <!-- Tenure -->
+                    <h3 class="heading-sm mb-2">⏳ Tenure</h3>
+                    <div class="tenure-grid" id="tenure-grid">
+                        <div class="tenure-btn" onclick="selectTenure(7)">7 days<div class="tenure-sub">Ultra Short
+                            </div>
+                        </div>
+                        <div class="tenure-btn selected" onclick="selectTenure(14)">14 days<div class="tenure-sub">Short
+                            </div>
+                        </div>
+                        <div class="tenure-btn" onclick="selectTenure(30)">30 days<div class="tenure-sub">Standard</div>
+                        </div>
+                        <div class="tenure-btn" onclick="selectTenure(60)">60 days<div class="tenure-sub">Extended</div>
+                        </div>
+                    </div>
+
+                    <!-- Disbursement -->
+                    <h3 class="heading-sm mb-2">🏦 Disbursement Method</h3>
+                    <div class="disburse-grid">
+                        <div class="disburse-btn selected" id="d-upi" onclick="selectDisburse('upi')">
+                            <div class="disburse-icon">📱</div>
+                            <div class="disburse-label">UPI</div>
+                        </div>
+                        <div class="disburse-btn" id="d-bank" onclick="selectDisburse('bank')">
+                            <div class="disburse-icon">🏦</div>
+                            <div class="disburse-label">Bank Account</div>
+                        </div>
+                        <div class="disburse-btn" id="d-wallet" onclick="selectDisburse('wallet')">
+                            <div class="disburse-icon">👛</div>
+                            <div class="disburse-label">Wallet</div>
+                        </div>
+                    </div>
+
+                    <div id="upi-field" class="form-group">
+                        <label class="form-label">UPI ID</label>
+                        <input type="text" class="form-input" id="upi-id" placeholder="yourname@upi" />
+                    </div>
+                    <div id="bank-field" class="form-group hidden">
+                        <label class="form-label">Account Number</label>
+                        <input type="text" class="form-input" id="acc-num" placeholder="Enter account number" />
+                        <label class="form-label mt-2">IFSC Code</label>
+                        <input type="text" class="form-input" id="ifsc" placeholder="e.g. SBIN0001234" />
+                    </div>
+
+                    <!-- Pre-Loan Disclosure -->
+                    <h3 class="heading-sm mb-2 mt-3">🔐 Pre-Loan Disclosure</h3>
+                    <div class="disclosure-box">
+                        <div
+                            style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;font-weight:600;color:#fbbf24">
+                            ⚠️ Please read carefully before accepting
+                        </div>
+                        <div class="disclosure-row">
+                            <span class="text-muted">Loan Amount</span>
+                            <span id="d-amount" style="font-weight:700">₹2,500</span>
+                        </div>
+                        <div class="disclosure-row">
+                            <span class="text-muted">Processing Fee (3%)</span>
+                            <span id="d-fee" style="font-weight:700;color:#fbbf24">₹75</span>
+                        </div>
+                        <div class="disclosure-row">
+                            <span class="text-muted">Amount Received</span>
+                            <span id="d-received" style="font-weight:700;color:#34d399">₹2,425</span>
+                        </div>
+                        <div class="disclosure-row">
+                            <span class="text-muted">Repayment Amount</span>
+                            <span id="d-repay" style="font-weight:700">₹2,500</span>
+                        </div>
+                        <div class="disclosure-row">
+                            <span class="text-muted">Due Date</span>
+                            <span id="d-due" style="font-weight:700">—</span>
+                        </div>
+                        <div class="disclosure-row">
+                            <span class="text-muted">Late Penalty</span>
+                            <span style="font-weight:700;color:#f87171">₹50/day (max 5 days)</span>
+                        </div>
+                        <div class="disclosure-row">
+                            <span class="text-muted">No Compound Penalty</span>
+                            <span style="color:#34d399;font-weight:700">✅ Guaranteed</span>
+                        </div>
+                    </div>
+
+                    <!-- Cooling Off -->
+                    <div class="cooling-banner">
+                        🕐 <strong>24-Hour Cooling-Off Period</strong> — You can cancel this loan within 24 hours of
+                        disbursal with no penalty.
+                    </div>
+
+                    <!-- Consent -->
+                    <div class="toggle-wrap mb-3" onclick="toggleConsent('loan-consent')">
+                        <div class="toggle" id="loan-consent"></div>
+                        <span class="text-sm">I have read and understood the loan terms and pre-loan disclosure</span>
+                    </div>
+                    <div class="toggle-wrap mb-4" onclick="toggleConsent('autopay-consent')">
+                        <div class="toggle" id="autopay-consent"></div>
+                        <span class="text-sm">I authorize UPI AutoPay mandate for automatic repayment on due date</span>
+                    </div>
+
+                    <button class="btn btn-primary btn-full btn-lg" id="apply-btn" onclick="applyLoan()">
+                        ⚡ Apply & Disburse Instantly
+                    </button>
+                </div>
+
+                <!-- Right: Summary -->
+                <div class="summary-panel">
+                    <div class="card card-glow">
+                        <h3 class="heading-sm mb-3">📋 Loan Summary</h3>
+                        <div class="summary-row">
+                            <span class="text-muted">Principal</span>
+                            <span id="s-amount" style="font-weight:700">₹2,500</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-muted">Category</span>
+                            <span id="s-cat">📚 Academic</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-muted">Tenure</span>
+                            <span id="s-tenure">14 days</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-muted">Processing Fee</span>
+                            <span id="s-fee" style="color:#fbbf24">₹75</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-muted">You Receive</span>
+                            <span id="s-receive" style="color:#34d399;font-weight:700">₹2,425</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-muted">Due Date</span>
+                            <span id="s-due">—</span>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="summary-row">
+                            <span style="font-weight:700">Total Repayment</span>
+                            <span class="summary-total text-gradient" id="s-total">₹2,500</span>
+                        </div>
+                    </div>
+
+                    <div class="card mt-3">
+                        <h4 class="heading-sm mb-2">🛡️ Your Protections</h4>
+                        <div style="font-size:0.82rem;line-height:2">
+                            <div>✅ No hidden charges</div>
+                            <div>✅ No compound penalties</div>
+                            <div>✅ 24hr cancellation window</div>
+                            <div>✅ Grace period for emergencies</div>
+                            <div>✅ No harassment recovery</div>
+                            <div>✅ Plain-language summary</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-3">
+                        <h4 class="heading-sm mb-2">⚡ Disbursal Timeline</h4>
+                        <div style="font-size:0.82rem;color:var(--text-secondary);line-height:2">
+                            <div>🔵 Application submitted</div>
+                            <div>🟡 Verification (30 sec)</div>
+                            <div>🟢 Funds disbursed (2 min)</div>
+                            <div>📱 Confirmation SMS/Email</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-icon">🎉</div>
+        <h2 class="heading-lg mt-3 mb-2">Loan Disbursed!</h2>
+        <p class="text-muted mb-4" id="success-msg">Your loan has been sent to your UPI account.</p>
+        <div class="card" style="max-width:360px;width:100%;margin-bottom:2rem">
+            <div class="summary-row"><span class="text-muted">Amount Sent</span><span id="suc-amount"
+                    style="font-weight:700;color:#34d399">₹2,425</span></div>
+            <div class="summary-row"><span class="text-muted">Due Date</span><span id="suc-due"
+                    style="font-weight:700">—</span></div>
+            <div class="summary-row"><span class="text-muted">Loan ID</span><span
+                    style="font-weight:700;font-size:0.8rem" id="suc-id">—</span></div>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
+            <a href="dashboard.html" class="btn btn-primary btn-lg">📊 View Dashboard</a>
+            <button class="btn btn-outline"
+                onclick="document.getElementById('success-overlay').classList.remove('show')">Close</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 SmartLoan · <a href="../index.html">Home</a> · <a href="about.html">About</a></p>
+    </footer>
+    <div id="toast-container"></div>
+    <script src="../js/app.js"></script>
+    <script>
+        let selectedTenure = 14;
+        let selectedDisburse = 'upi';
+        const catLabels = { academic: '📚 Academic', medical: '🏥 Medical', living: '🏠 Living', assets: '💻 Assets', travel: '🚍 Travel' };
+
+        function updateLoan() {
+            const amount = parseInt(document.getElementById('loan-amount').value);
+            const cat = document.getElementById('loan-cat').value;
+            const fee = Math.round(amount * 0.03);
+            const received = amount - fee;
+            const due = new Date(); due.setDate(due.getDate() + selectedTenure);
+            const dueStr = due.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+            document.getElementById('amount-big').textContent = formatINR(amount);
+            document.getElementById('d-amount').textContent = formatINR(amount);
+            document.getElementById('d-fee').textContent = formatINR(fee);
+            document.getElementById('d-received').textContent = formatINR(received);
+            document.getElementById('d-repay').textContent = formatINR(amount);
+            document.getElementById('d-due').textContent = dueStr;
+            document.getElementById('s-amount').textContent = formatINR(amount);
+            document.getElementById('s-cat').textContent = catLabels[cat] || cat;
+            document.getElementById('s-tenure').textContent = selectedTenure + ' days';
+            document.getElementById('s-fee').textContent = formatINR(fee);
+            document.getElementById('s-receive').textContent = formatINR(received);
+            document.getElementById('s-due').textContent = dueStr;
+            document.getElementById('s-total').textContent = formatINR(amount);
+        }
+
+        function selectTenure(days) {
+            selectedTenure = days;
+            document.querySelectorAll('.tenure-btn').forEach(b => b.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            updateLoan();
+        }
+
+        function selectDisburse(method) {
+            selectedDisburse = method;
+            ['upi', 'bank', 'wallet'].forEach(m => document.getElementById('d-' + m).classList.remove('selected'));
+            document.getElementById('d-' + method).classList.add('selected');
+            document.getElementById('upi-field').classList.toggle('hidden', method !== 'upi');
+            document.getElementById('bank-field').classList.toggle('hidden', method !== 'bank');
+        }
+
+        function toggleConsent(id) { document.getElementById(id).classList.toggle('active'); }
+
+        function applyLoan() {
+            const c1 = document.getElementById('loan-consent').classList.contains('active');
+            const c2 = document.getElementById('autopay-consent').classList.contains('active');
+            if (!c1 || !c2) { showToast('Please accept all consent items', 'warning'); return; }
+            const amount = parseInt(document.getElementById('loan-amount').value);
+            const cat = document.getElementById('loan-cat').value;
+            const fee = Math.round(amount * 0.03);
+            const received = amount - fee;
+            const due = new Date(); due.setDate(due.getDate() + selectedTenure);
+            const loanId = 'EL' + Date.now().toString().slice(-8);
+
+            document.getElementById('apply-btn').textContent = '⏳ Processing...';
+            document.getElementById('apply-btn').disabled = true;
+
+            setTimeout(() => {
+                const loan = { id: loanId, amount, category: cat, tenure: selectedTenure, fee, received, dueDate: due.toISOString(), disbursedAt: new Date().toISOString(), status: 'active' };
+                State.set('activeLoan', loan);
+                const dueStr = due.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                document.getElementById('suc-amount').textContent = formatINR(received);
+                document.getElementById('suc-due').textContent = dueStr;
+                document.getElementById('suc-id').textContent = loanId;
+                document.getElementById('success-msg').textContent = `₹${received.toLocaleString('en-IN')} sent to your ${selectedDisburse.toUpperCase()} account.`;
+                document.getElementById('success-overlay').classList.add('show');
+                document.getElementById('apply-btn').textContent = '⚡ Apply & Disburse Instantly';
+                document.getElementById('apply-btn').disabled = false;
+            }, 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('amount')) { document.getElementById('loan-amount').value = params.get('amount'); }
+            if (params.get('cat')) { document.getElementById('loan-cat').value = params.get('cat'); }
+            updateLoan();
+            document.getElementById('hamburger')?.addEventListener('click', () => {
+                document.getElementById('mobile-nav')?.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+
+</html>

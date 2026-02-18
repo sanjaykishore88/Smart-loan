@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — SmartLoan</title>
+    <meta name="description"
+        content="Track your active loan, repayment history, credit improvement meter, and smart alerts in your SmartLoan dashboard." />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+        .dash-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .dash-main {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .active-loan-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(139, 92, 246, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .active-loan-card::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .loan-amount-display {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .countdown-display {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--accent-orange);
+        }
+
+        .repay-timeline {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .repay-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.625rem;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border);
+            border: 2px solid var(--bg-primary);
+        }
+
+        .timeline-item.done::before {
+            background: var(--accent-green);
+        }
+
+        .timeline-item.active::before {
+            background: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        .timeline-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .timeline-amount {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            margin-bottom: 0.75rem;
+            background: var(--bg-card);
+            transition: var(--transition);
+        }
+
+        .alert-item:hover {
+            border-color: var(--border-glow);
+        }
+
+        .alert-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .credit-meter {
+            margin-top: 1.5rem;
+        }
+
+        .credit-level {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .credit-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .credit-val {
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .no-loan-state {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .no-loan-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dash-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .dash-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .dash-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-orbs"></div>
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">
+            <div class="nav-logo-icon">🎓</div>
+            <span class="nav-logo-text">SmartLoan</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="verify.html">Verify</a></li>
+            <li><a href="categories.html">Loan Types</a></li>
+            <li><a href="eligibility.html">AI Check</a></li>
+            <li><a href="loan.html">Apply</a></li>
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="education.html">Learn</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+        <div class="nav-cta">
+            <span id="nav-trust-score" class="badge badge-green" style="display:none">0</span>
+            <a href="loan.html" class="btn btn-primary btn-sm">New Loan</a>
+        </div>
+        <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="../index.html">🏠 Home</a>
+        <a href="verify.html">🎓 Verify Identity</a>
+        <a href="categories.html">📋 Loan Categories</a>
+        <a href="eligibility.html">🤖 AI Eligibility</a>
+        <a href="loan.html">💰 Apply for Loan</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="education.html">📚 Financial Education</a>
+        <a href="about.html">ℹ️ About</a>
+    </div>
+
+    <div class="page-wrapper">
+        <section class="section">
+            <div class="flex items-center justify-between mb-4 animate-fade-up" style="flex-wrap:wrap;gap:1rem">
+                <div>
+                    <div class="eyebrow"
+                        style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.8rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-light);margin-bottom:0.5rem">
+                        Module 5</div>
+                    <h1 class="heading-lg">Your <span class="text-gradient">Dashboard</span></h1>
+                </div>
+                <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+                    <button class="btn btn-ghost btn-sm" onclick="loadDemoData()">📊 Load Demo Data</button>
+                    <a href="loan.html" class="btn btn-primary btn-sm">+ New Loan</a>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="dash-grid animate-fade-up delay-1">
+                <div class="card stat-card">
+                    <div class="stat-value" id="stat-trust">0</div>
+                    <div class="stat-label">Trust Score</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value" id="stat-loans-count"
+                        style="background:var(--grad-green);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+                        0</div>
+                    <div class="stat-label">Loans Repaid</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value" id="stat-credit"
+                        style="background:var(--grad-teal);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+                        —</div>
+                    <div class="stat-label">Credit Level</div>
+                </div>
+            </div>
+
+            <div class="dash-main">
+                <!-- Left Column -->
+                <div>
+                    <!-- Active Loan -->
+                    <div id="active-loan-section">
+                        <div class="active-loan-card animate-on-scroll" id="active-loan-card">
+                            <div class="no-loan-state" id="no-loan">
+                                <div class="no-loan-icon">💤</div>
+                                <h3 class="heading-sm mb-2">No Active Loan</h3>
+                                <p class="text-muted text-sm mb-3">You don't have any active loans right now.</p>
+                                <a href="loan.html" class="btn btn-primary">Apply for a Loan →</a>
+                            </div>
+                            <div id="loan-details" class="hidden">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div>
+                                        <div class="text-muted text-xs mb-1">Active Loan</div>
+                                        <div id="loan-cat-label" style="font-weight:600">—</div>
+                                    </div>
+                                    <span class="badge badge-green" id="loan-status-badge">Active</span>
+                                </div>
+                                <div class="loan-amount-display" id="loan-amount-disp">₹0</div>
+                                <div class="text-muted text-sm mt-1 mb-3" id="loan-id-disp">Loan ID: —</div>
+                                <div class="grid-2" style="gap:1rem;margin-bottom:1.5rem">
+                                    <div>
+                                        <div class="text-muted text-xs mb-1">Due Date</div>
+                                        <div style="font-weight:600" id="loan-due-disp">—</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted text-xs mb-1">Time Remaining</div>
+                                        <div class="countdown-display" id="loan-countdown">—</div>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom:1.5rem">
+                                    <div
+                                        style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem">
+                                        <span>Repayment Progress</span><span id="repay-pct">0%</span>
+                                    </div>
+                                    <div class="progress-wrap">
+                                        <div class="progress-bar" id="repay-progress"
+                                            style="width:0%;background:var(--grad-green)"></div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+                                    <button class="btn btn-primary" onclick="repayLoan()">💳 Repay Now</button>
+                                    <button class="btn btn-outline btn-sm" onclick="cancelLoan()">❌ Cancel (24hr
+                                        window)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Repayment History -->
+                    <div class="card animate-on-scroll">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="heading-sm">📋 Repayment History</h3>
+                            <span class="badge badge-green" id="history-count">0 loans</span>
+                        </div>
+                        <div id="history-list">
+                            <div class="text-center text-muted text-sm" style="padding:2rem">No repayment history yet.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div>
+                    <!-- Alerts -->
+                    <div class="card animate-on-scroll mb-3">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="heading-sm">🔔 Smart Alerts</h3>
+                            <span class="badge badge-orange" id="alert-count">0</span>
+                        </div>
+                        <div id="alerts-list">
+                            <div class="text-center text-muted text-sm" style="padding:1.5rem">No alerts right now. 🎉
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Credit Meter -->
+                    <div class="card animate-on-scroll mb-3">
+                        <h3 class="heading-sm mb-2">📈 Credit Improvement Meter</h3>
+                        <p class="text-muted text-xs mb-3">Your credit health based on repayment behavior</p>
+                        <div class="credit-meter">
+                            <div class="credit-level">
+                                <span class="credit-label">🔴 Poor</span>
+                                <div class="progress-wrap" style="flex:1;margin:0 0.75rem">
+                                    <div class="progress-bar" id="credit-bar"
+                                        style="width:0%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981)">
+                                    </div>
+                                </div>
+                                <span class="credit-label">🟢 Excellent</span>
+                            </div>
+                            <div style="text-align:center;margin-top:0.75rem">
+                                <span style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:800"
+                                    id="credit-score-disp">0</span>
+                                <span class="text-muted text-sm"> / 100</span>
+                                <div class="text-muted text-xs mt-1" id="credit-level-label">Complete verification to
+                                    start</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education Progress -->
+                    <div class="card animate-on-scroll">
+                        <h3 class="heading-sm mb-3">🎓 Education Progress</h3>
+                        <div id="edu-progress-list">
+                            <div class="text-muted text-sm text-center" style="padding:1rem">No modules completed yet.
+                            </div>
+                        </div>
+                        <a href="education.html" class="btn btn-outline btn-full btn-sm mt-2">📚 Continue Learning →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>© 2026 SmartLoan · <a href="../index.html">Home</a> · <a href="about.html">About</a></p>
+    </footer>
+    <div id="toast-container"></div>
+    <script src="../js/app.js"></script>
+    <script>
+        const catLabels = { academic: '📚 Academic Fees', medical: '🏥 Medical Emergency', living: '🏠 Living Expenses', assets: '💻 Education Assets', travel: '🚍 Travel' };
+        const eduModules = ['EMI Basics', 'Interest vs Penalty', 'BNPL Debt Traps', 'Budgeting', 'Credit Score Fundamentals'];
+
+        function loadDashboard() {
+            const trust = State.get('trustScore', 0);
+            document.getElementById('stat-trust').textContent = trust;
+            animateNumber(document.getElementById('stat-trust'), 0, trust, 800);
+
+            const history = State.get('repaymentHistory', []);
+            animateNumber(document.getElementById('stat-loans-count'), 0, history.length, 800);
+
+            const creditScore = Math.min(100, trust + history.length * 10);
+            animateNumber(document.getElementById('credit-score-disp'), 0, creditScore, 1000);
+            setTimeout(() => { document.getElementById('credit-bar').style.width = creditScore + '%'; }, 300);
+            const levels = ['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+            document.getElementById('credit-level-label').textContent = levels[Math.floor(creditScore / 20)] || 'Poor';
+            document.getElementById('stat-credit').textContent = levels[Math.floor(creditScore / 20)] || '—';
+
+            // Active loan
+            const loan = State.get('activeLoan');
+            if (loan) {
+                document.getElementById('no-loan').classList.add('hidden');
+                document.getElementById('loan-details').classList.remove('hidden');
+                document.getElementById('loan-cat-label').textContent = catLabels[loan.category] || loan.category;
+                document.getElementById('loan-amount-disp').textContent = formatINR(loan.amount);
+                document.getElementById('loan-id-disp').textContent = 'Loan ID: ' + loan.id;
+                const due = new Date(loan.dueDate);
+                document.getElementById('loan-due-disp').textContent = due.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                startCountdown('loan-countdown', loan.dueDate);
+                generateAlerts(loan);
+            }
+
+            // History
+            renderHistory(history);
+
+            // Education
+            const ep = State.get('educationProgress', { completed: [] });
+            renderEduProgress(ep.completed);
+        }
+
+        function renderHistory(history) {
+            const el = document.getElementById('history-list');
+            document.getElementById('history-count').textContent = history.length + ' loans';
+            if (!history.length) { el.innerHTML = '<div class="text-center text-muted text-sm" style="padding:2rem">No repayment history yet.</div>'; return; }
+            el.innerHTML = '<div class="repay-timeline">' + history.map((h, i) => `
+        <div class="timeline-item done">
+          <div class="timeline-date">${new Date(h.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+          <div class="timeline-title">${catLabels[h.category] || h.category}</div>
+          <div class="timeline-amount">${formatINR(h.amount)} repaid · ${h.onTime ? '✅ On Time' : '⚠️ Late'}</div>
+        </div>`).join('') + '</div>';
+        }
+
+        function renderEduProgress(completed) {
+            const el = document.getElementById('edu-progress-list');
+            el.innerHTML = eduModules.map((m, i) => `
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem">
+          <span style="font-size:1rem">${completed.includes(i) ? '✅' : '⭕'}</span>
+          <span style="font-size:0.85rem;${completed.includes(i) ? 'color:var(--text-primary)' : 'color:var(--text-muted)'}">${m}</span>
+          ${completed.includes(i) ? '<span class="badge badge-green" style="margin-left:auto;font-size:0.65rem">Done</span>' : ''}
+        </div>`).join('');
+        }
+
+        function generateAlerts(loan) {
+            const alerts = [];
+            const due = new Date(loan.dueDate);
+            const now = new Date();
+            const daysLeft = Math.ceil((due - now) / 86400000);
+            if (daysLeft <= 3 && daysLeft > 0) alerts.push({ type: 'warning', icon: '⚠️', msg: `Loan due in ${daysLeft} day(s)! Repay by ${due.toLocaleDateString('en-IN')}`, color: '#fbbf24' });
+            if (daysLeft <= 1 && daysLeft > 0) alerts.push({ type: 'danger', icon: '🚨', msg: 'Loan due TOMORROW! Avoid late penalty of ₹50/day.', color: '#f87171' });
+            if (daysLeft <= 0) alerts.push({ type: 'danger', icon: '🔴', msg: 'Loan OVERDUE! Late penalty is being applied. Repay immediately.', color: '#f87171' });
+            alerts.push({ type: 'info', icon: '🎯', msg: 'Repay on time to earn +5 Trust Score bonus!', color: '#818cf8' });
+
+            const el = document.getElementById('alerts-list');
+            document.getElementById('alert-count').textContent = alerts.length;
+            if (!alerts.length) { el.innerHTML = '<div class="text-center text-muted text-sm" style="padding:1.5rem">No alerts right now. 🎉</div>'; return; }
+            el.innerHTML = alerts.map(a => `
+        <div class="alert-item">
+          <div class="alert-dot" style="background:${a.color}"></div>
+          <div>
+            <div style="font-size:0.875rem;font-weight:600">${a.icon} ${a.type === 'danger' ? 'Urgent' : a.type === 'warning' ? 'Warning' : 'Info'}</div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px">${a.msg}</div>
+          </div>
+        </div>`).join('');
+        }
+
+        function repayLoan() {
+            const loan = State.get('activeLoan');
+            if (!loan) return;
+            const history = State.get('repaymentHistory', []);
+            history.unshift({ ...loan, date: new Date().toISOString(), onTime: true });
+            State.set('repaymentHistory', history);
+            State.set('activeLoan', null);
+            const ts = State.get('trustScore', 0);
+            State.set('trustScore', Math.min(100, ts + 5));
+            showToast('🎉 Loan repaid successfully! +5 Trust Score bonus earned!', 'success');
+            setTimeout(() => loadDashboard(), 500);
+        }
+
+        function cancelLoan() {
+            const loan = State.get('activeLoan');
+            if (!loan) return;
+            const disbursed = new Date(loan.disbursedAt);
+            const now = new Date();
+            const hoursElapsed = (now - disbursed) / 3600000;
+            if (hoursElapsed > 24) { showToast('24-hour cancellation window has expired.', 'danger'); return; }
+            State.set('activeLoan', null);
+            showToast('Loan cancelled. Funds will be reversed within 2 hours.', 'success');
+            setTimeout(() => loadDashboard(), 500);
+        }
+
+        function loadDemoData() {
+            State.set('trustScore', 78);
+            State.set('activeLoan', {
+                id: 'EL' + Date.now().toString().slice(-8),
+                amount: 5000, category: 'academic', tenure: 30, fee: 150, received: 4850,
+                dueDate: new Date(Date.now() + 3 * 86400000).toISOString(),
+                disbursedAt: new Date(Date.now() - 86400000).toISOString(),
+                status: 'active'
+            });
+            State.set('repaymentHistory', [
+                { id: 'EL12345678', amount: 3000, category: 'medical', date: new Date(Date.now() - 30 * 86400000).toISOString(), onTime: true },
+                { id: 'EL87654321', amount: 1500, category: 'travel', date: new Date(Date.now() - 60 * 86400000).toISOString(), onTime: true },
+            ]);
+            State.set('educationProgress', { completed: [0, 1, 2], badges: ['emi-master', 'budget-pro'] });
+            showToast('Demo data loaded! 📊', 'success');
+            setTimeout(() => loadDashboard(), 300);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+            document.getElementById('hamburger')?.addEventListener('click', () => {
+                document.getElementById('mobile-nav')?.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+
+</html>

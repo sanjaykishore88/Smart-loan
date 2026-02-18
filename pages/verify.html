@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Verification — SmartLoan</title>
+    <meta name="description"
+        content="Verify your student identity with college email, ID upload, and Aadhaar verification to get your Trust Score." />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+        .verify-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        .verify-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+
+        .otp-input {
+            width: 52px;
+            height: 56px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            outline: none;
+            transition: var(--transition-fast);
+        }
+
+        .otp-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .score-panel {
+            position: sticky;
+            top: 88px;
+        }
+
+        .score-breakdown {
+            margin-top: 1.5rem;
+        }
+
+        .score-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .score-row-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .score-row-val {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .aadhaar-input {
+            letter-spacing: 0.2em;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .institution-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: var(--radius-full);
+            padding: 0.375rem 0.875rem;
+            font-size: 0.8rem;
+            color: #34d399;
+            margin-top: 0.5rem;
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            margin-bottom: 0.75rem;
+            transition: var(--transition);
+        }
+
+        .layer-item.done {
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .layer-item.active {
+            border-color: rgba(99, 102, 241, 0.4);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .layer-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .layer-status {
+            margin-left: auto;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 900px) {
+            .verify-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .score-panel {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-orbs"></div>
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">
+            <div class="nav-logo-icon">🎓</div>
+            <span class="nav-logo-text">SmartLoan</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="verify.html" class="active">Verify</a></li>
+            <li><a href="categories.html">Loan Types</a></li>
+            <li><a href="eligibility.html">AI Check</a></li>
+            <li><a href="loan.html">Apply</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="education.html">Learn</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+        <div class="nav-cta">
+            <span id="nav-trust-score" class="badge badge-green" style="display:none">0</span>
+            <a href="loan.html" class="btn btn-primary btn-sm">Apply Now</a>
+        </div>
+        <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="../index.html">🏠 Home</a>
+        <a href="verify.html">🎓 Verify Identity</a>
+        <a href="categories.html">📋 Loan Categories</a>
+        <a href="eligibility.html">🤖 AI Eligibility</a>
+        <a href="loan.html">💰 Apply for Loan</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="education.html">📚 Financial Education</a>
+        <a href="about.html">ℹ️ About</a>
+    </div>
+
+    <div class="page-wrapper">
+        <section class="section">
+            <div class="section-header animate-fade-up">
+                <div class="eyebrow">Module 1</div>
+                <h1 class="heading-lg">Student <span class="text-gradient">Verification</span></h1>
+                <p class="text-muted mt-2">Complete all verification layers to build your Trust Score and unlock loan
+                    access.</p>
+            </div>
+
+            <!-- Steps -->
+            <div class="steps animate-fade-up delay-1" id="step-indicator">
+                <div class="step-item">
+                    <div class="step-circle active" id="step-1">1</div>
+                    <div class="step-line" id="line-1"></div>
+                </div>
+                <div class="step-item">
+                    <div class="step-circle" id="step-2">2</div>
+                    <div class="step-line" id="line-2"></div>
+                </div>
+                <div class="step-item">
+                    <div class="step-circle" id="step-3">3</div>
+                    <div class="step-line" id="line-3"></div>
+                </div>
+                <div class="step-item">
+                    <div class="step-circle" id="step-4">4</div>
+                    <div class="step-line" id="line-4"></div>
+                </div>
+                <div class="step-item" style="flex:0">
+                    <div class="step-circle" id="step-5">5</div>
+                </div>
+            </div>
+
+            <div class="verify-layout">
+                <!-- Left: Form Panels -->
+                <div>
+                    <!-- Step 1: College Email -->
+                    <div class="verify-panel mb-3" id="panel-1">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span style="font-size:1.5rem">📧</span>
+                            <div>
+                                <h2 class="heading-sm">College Email Verification</h2>
+                                <p class="text-muted text-sm">Use your official .edu or institution email</p>
+                            </div>
+                            <span class="badge badge-primary" style="margin-left:auto">Step 1</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">College Email Address</label>
+                            <input type="email" class="form-input" id="college-email"
+                                placeholder="yourname@college.edu.in" />
+                        </div>
+                        <button class="btn btn-primary btn-full" id="send-otp-btn" onclick="sendOTP()">Send OTP
+                            →</button>
+                        <div id="otp-section" class="hidden mt-3">
+                            <p class="text-muted text-sm text-center mb-1">Enter the 6-digit OTP sent to your email</p>
+                            <div class="otp-inputs">
+                                <input class="otp-input" maxlength="1" id="otp-0" oninput="otpNext(this,0)" />
+                                <input class="otp-input" maxlength="1" id="otp-1" oninput="otpNext(this,1)" />
+                                <input class="otp-input" maxlength="1" id="otp-2" oninput="otpNext(this,2)" />
+                                <input class="otp-input" maxlength="1" id="otp-3" oninput="otpNext(this,3)" />
+                                <input class="otp-input" maxlength="1" id="otp-4" oninput="otpNext(this,4)" />
+                                <input class="otp-input" maxlength="1" id="otp-5" oninput="otpNext(this,5)" />
+                            </div>
+                            <button class="btn btn-primary btn-full" onclick="verifyOTP()">Verify OTP ✓</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: ID Upload -->
+                    <div class="verify-panel mb-3" id="panel-2" style="opacity:0.5;pointer-events:none">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span style="font-size:1.5rem">🪪</span>
+                            <div>
+                                <h2 class="heading-sm">Student ID / Aadhaar Upload</h2>
+                                <p class="text-muted text-sm">OCR-powered document verification</p>
+                            </div>
+                            <span class="badge badge-primary" style="margin-left:auto">Step 2</span>
+                        </div>
+                        <div class="upload-zone mb-3" id="id-upload-zone" onclick="triggerUpload('id-file')">
+                            <input type="file" id="id-file" accept="image/*,.pdf" onchange="handleUpload(this,'id')" />
+                            <div class="upload-icon">📄</div>
+                            <p style="font-weight:600;margin-bottom:0.25rem">Upload College ID Card</p>
+                            <p class="text-muted text-sm">JPG, PNG or PDF · Max 5MB</p>
+                            <div id="id-upload-status" class="mt-2"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Aadhaar Number (Masked)</label>
+                            <input type="text" class="form-input aadhaar-input" id="aadhaar-input"
+                                placeholder="XXXX XXXX XXXX" maxlength="14" oninput="formatAadhaar(this)" />
+                            <p class="text-muted text-xs mt-1">🔒 Last 4 digits stored encrypted. Full number never
+                                saved.</p>
+                        </div>
+                        <button class="btn btn-primary btn-full" onclick="verifyID()">Verify Documents →</button>
+                    </div>
+
+                    <!-- Step 3: Institution -->
+                    <div class="verify-panel mb-3" id="panel-3" style="opacity:0.5;pointer-events:none">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span style="font-size:1.5rem">🏫</span>
+                            <div>
+                                <h2 class="heading-sm">Institution Verification</h2>
+                                <p class="text-muted text-sm">Verify through our university database</p>
+                            </div>
+                            <span class="badge badge-primary" style="margin-left:auto">Step 3</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Select Your Institution</label>
+                            <select class="form-select" id="institution-select" onchange="checkInstitution()">
+                                <option value="">-- Search your college --</option>
+                                <option value="iit">IIT (Any Campus)</option>
+                                <option value="nit">NIT (Any Campus)</option>
+                                <option value="bits">BITS Pilani</option>
+                                <option value="du">Delhi University</option>
+                                <option value="mu">Mumbai University</option>
+                                <option value="anna">Anna University</option>
+                                <option value="vtu">VTU Karnataka</option>
+                                <option value="pune">Pune University</option>
+                                <option value="jnu">JNU New Delhi</option>
+                                <option value="other">Other (Accredited)</option>
+                            </select>
+                        </div>
+                        <div id="institution-status" class="hidden">
+                            <div class="institution-tag">✅ Institution Verified via API</div>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label class="form-label">Year of Study</label>
+                            <select class="form-select" id="year-select">
+                                <option value="">Select year</option>
+                                <option>1st Year</option>
+                                <option>2nd Year</option>
+                                <option>3rd Year</option>
+                                <option>4th Year</option>
+                                <option>Postgraduate</option>
+                                <option>PhD</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Course / Program</label>
+                            <input type="text" class="form-input" id="course-input"
+                                placeholder="e.g. B.Tech Computer Science" />
+                        </div>
+                        <button class="btn btn-primary btn-full" onclick="verifyInstitution()">Confirm Institution
+                            →</button>
+                    </div>
+
+                    <!-- Step 4: Geo -->
+                    <div class="verify-panel mb-3" id="panel-4" style="opacity:0.5;pointer-events:none">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span style="font-size:1.5rem">📍</span>
+                            <div>
+                                <h2 class="heading-sm">Location Verification (Optional)</h2>
+                                <p class="text-muted text-sm">Geo-fencing for campus/hostel area</p>
+                            </div>
+                            <span class="badge badge-orange" style="margin-left:auto">Optional</span>
+                        </div>
+                        <div class="alert alert-info">
+                            ℹ️ Enabling location verification adds +5 to your Trust Score. Your location is never
+                            stored.
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn btn-primary" style="flex:1" onclick="enableGeo()">📍 Enable
+                                Location</button>
+                            <button class="btn btn-outline" style="flex:1" onclick="skipGeo()">Skip →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Annual Re-verification -->
+                    <div class="verify-panel" id="panel-5" style="opacity:0.5;pointer-events:none">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span style="font-size:1.5rem">🔁</span>
+                            <div>
+                                <h2 class="heading-sm">Annual Re-verification Consent</h2>
+                                <p class="text-muted text-sm">Required to maintain active loan access</p>
+                            </div>
+                            <span class="badge badge-primary" style="margin-left:auto">Step 5</span>
+                        </div>
+                        <div class="alert alert-warning">
+                            ⚠️ Your verification expires annually. You'll receive a reminder 30 days before expiry.
+                        </div>
+                        <div class="toggle-wrap mb-3" onclick="toggleConsent('consent-annual')">
+                            <div class="toggle" id="consent-annual"></div>
+                            <span class="text-sm">I consent to annual re-verification of my student status</span>
+                        </div>
+                        <div class="toggle-wrap mb-3" onclick="toggleConsent('consent-data')">
+                            <div class="toggle" id="consent-data"></div>
+                            <span class="text-sm">I agree to data processing as per the Privacy Policy</span>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="complete-verify-btn"
+                            onclick="completeVerification()">
+                            🎉 Complete Verification
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Score Panel -->
+                <div class="score-panel">
+                    <div class="card card-glow">
+                        <h3 class="heading-sm mb-1 text-center">Your Trust Score</h3>
+                        <p class="text-muted text-xs text-center mb-3">Updates as you complete each step</p>
+                        <div class="score-meter" id="score-circle">
+                            <svg width="160" height="160" viewBox="0 0 160 160">
+                                <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(255,255,255,0.06)"
+                                    stroke-width="12" />
+                                <circle cx="80" cy="80" r="68" fill="none" stroke="#ef4444" stroke-width="12"
+                                    stroke-dasharray="427" stroke-dashoffset="427" stroke-linecap="round" id="score-arc"
+                                    style="transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1s ease,stroke 0.5s ease" />
+                            </svg>
+                            <div class="score-value">
+                                <span id="score-num" style="color:#ef4444">0</span>
+                                <span class="score-label">Trust Score</span>
+                            </div>
+                        </div>
+                        <div class="score-breakdown">
+                            <div class="score-row">
+                                <span class="score-row-label">📧 Email Verified</span>
+                                <span class="score-row-val" id="score-email" style="color:var(--text-muted)">+0</span>
+                            </div>
+                            <div class="progress-wrap mb-2">
+                                <div class="progress-bar" id="prog-email" style="width:0%"></div>
+                            </div>
+                            <div class="score-row">
+                                <span class="score-row-label">🪪 ID Verified</span>
+                                <span class="score-row-val" id="score-id" style="color:var(--text-muted)">+0</span>
+                            </div>
+                            <div class="progress-wrap mb-2">
+                                <div class="progress-bar" id="prog-id" style="width:0%"></div>
+                            </div>
+                            <div class="score-row">
+                                <span class="score-row-label">🏫 Institution</span>
+                                <span class="score-row-val" id="score-inst" style="color:var(--text-muted)">+0</span>
+                            </div>
+                            <div class="progress-wrap mb-2">
+                                <div class="progress-bar" id="prog-inst" style="width:0%"></div>
+                            </div>
+                            <div class="score-row">
+                                <span class="score-row-label">📍 Location</span>
+                                <span class="score-row-val" id="score-geo" style="color:var(--text-muted)">+0</span>
+                            </div>
+                            <div class="progress-wrap mb-2">
+                                <div class="progress-bar" id="prog-geo" style="width:0%"></div>
+                            </div>
+                            <div class="score-row">
+                                <span class="score-row-label">🔁 Consent</span>
+                                <span class="score-row-val" id="score-consent" style="color:var(--text-muted)">+0</span>
+                            </div>
+                            <div class="progress-wrap mb-3">
+                                <div class="progress-bar" id="prog-consent" style="width:0%"></div>
+                            </div>
+                            <div class="divider"></div>
+                            <div id="score-verdict" class="text-center mt-2">
+                                <span class="badge badge-red">Not Verified Yet</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Verification Layers -->
+                    <div class="card mt-3">
+                        <h3 class="heading-sm mb-3">Verification Layers</h3>
+                        <div class="layer-item" id="layer-1">
+                            <div class="layer-icon">📧</div>
+                            <div>
+                                <div style="font-size:0.85rem;font-weight:600">College Email</div>
+                                <div class="text-muted text-xs">OTP Verification</div>
+                            </div>
+                            <span class="layer-status text-muted" id="lstatus-1">Pending</span>
+                        </div>
+                        <div class="layer-item" id="layer-2">
+                            <div class="layer-icon">🪪</div>
+                            <div>
+                                <div style="font-size:0.85rem;font-weight:600">ID / Aadhaar</div>
+                                <div class="text-muted text-xs">OCR + Masked Storage</div>
+                            </div>
+                            <span class="layer-status text-muted" id="lstatus-2">Pending</span>
+                        </div>
+                        <div class="layer-item" id="layer-3">
+                            <div class="layer-icon">🏫</div>
+                            <div>
+                                <div style="font-size:0.85rem;font-weight:600">Institution API</div>
+                                <div class="text-muted text-xs">University Database</div>
+                            </div>
+                            <span class="layer-status text-muted" id="lstatus-3">Pending</span>
+                        </div>
+                        <div class="layer-item" id="layer-4">
+                            <div class="layer-icon">📍</div>
+                            <div>
+                                <div style="font-size:0.85rem;font-weight:600">Geo-fencing</div>
+                                <div class="text-muted text-xs">Campus Area (Optional)</div>
+                            </div>
+                            <span class="layer-status text-muted" id="lstatus-4">Optional</span>
+                        </div>
+                        <div class="layer-item" id="layer-5">
+                            <div class="layer-icon">🔁</div>
+                            <div>
+                                <div style="font-size:0.85rem;font-weight:600">Annual Renewal</div>
+                                <div class="text-muted text-xs">Consent Given</div>
+                            </div>
+                            <span class="layer-status text-muted" id="lstatus-5">Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>© 2026 SmartLoan · <a href="../index.html">Home</a> · <a href="about.html">About</a></p>
+    </footer>
+    <div id="toast-container"></div>
+    <script src="../js/app.js"></script>
+    <script>
+        let currentScore = 0;
+        let scores = { email: 0, id: 0, inst: 0, geo: 0, consent: 0 };
+        const weights = { email: 25, id: 30, inst: 25, geo: 5, consent: 15 };
+
+        function updateScore() {
+            currentScore = Object.values(scores).reduce((a, b) => a + b, 0);
+            const arc = document.getElementById('score-arc');
+            const num = document.getElementById('score-num');
+            const circ = 2 * Math.PI * 68;
+            const offset = circ - (currentScore / 100) * circ;
+            const color = currentScore >= 70 ? '#10b981' : currentScore >= 40 ? '#f59e0b' : '#ef4444';
+            arc.style.strokeDashoffset = offset;
+            arc.style.stroke = color;
+            num.style.color = color;
+            animateNumber(num, parseInt(num.textContent) || 0, currentScore, 600);
+            State.set('trustScore', currentScore);
+            updateNavTrustScore();
+            const verdict = document.getElementById('score-verdict');
+            if (currentScore >= 70) verdict.innerHTML = '<span class="badge badge-green">✅ Verified Student</span>';
+            else if (currentScore >= 40) verdict.innerHTML = '<span class="badge badge-orange">⚠️ Partially Verified</span>';
+            else verdict.innerHTML = '<span class="badge badge-red">❌ Not Verified Yet</span>';
+        }
+
+        function addScore(key, val, progId, labelId) {
+            scores[key] = val;
+            document.getElementById(progId).style.width = (val / weights[key] * 100) + '%';
+            document.getElementById(labelId).textContent = '+' + val;
+            document.getElementById(labelId).style.color = '#34d399';
+            updateScore();
+        }
+
+        function markLayer(n, done) {
+            const layer = document.getElementById('layer-' + n);
+            const status = document.getElementById('lstatus-' + n);
+            layer.className = 'layer-item ' + (done ? 'done' : 'active');
+            status.textContent = done ? '✅ Done' : '⏳ In Progress';
+            status.style.color = done ? '#34d399' : '#fbbf24';
+        }
+
+        function enablePanel(n) {
+            const p = document.getElementById('panel-' + n);
+            if (p) { p.style.opacity = '1'; p.style.pointerEvents = 'auto'; }
+            const sc = document.getElementById('step-' + n);
+            if (sc) sc.className = 'step-circle active';
+            const prev = document.getElementById('step-' + (n - 1));
+            if (prev) prev.className = 'step-circle done';
+            const line = document.getElementById('line-' + (n - 1));
+            if (line) line.className = 'step-line done';
+        }
+
+        function sendOTP() {
+            const email = document.getElementById('college-email').value;
+            if (!email || !email.includes('@')) { showToast('Please enter a valid college email', 'warning'); return; }
+            document.getElementById('send-otp-btn').textContent = '⏳ Sending...';
+            setTimeout(() => {
+                document.getElementById('otp-section').classList.remove('hidden');
+                document.getElementById('send-otp-btn').textContent = '✉️ OTP Sent — Resend';
+                showToast('OTP sent to ' + email + ' (Demo: use 123456)', 'success');
+                markLayer(1, false);
+            }, 1500);
+        }
+
+        function otpNext(el, idx) {
+            if (el.value.length === 1 && idx < 5) document.getElementById('otp-' + (idx + 1)).focus();
+        }
+
+        function verifyOTP() {
+            const otp = [0, 1, 2, 3, 4, 5].map(i => document.getElementById('otp-' + i).value).join('');
+            if (otp === '123456' || otp.length === 6) {
+                markLayer(1, true);
+                addScore('email', 25, 'prog-email', 'score-email');
+                showToast('Email verified successfully! ✅', 'success');
+                enablePanel(2);
+            } else {
+                showToast('Invalid OTP. Demo: use 123456', 'danger');
+            }
+        }
+
+        function triggerUpload(id) { document.getElementById(id).click(); }
+
+        function handleUpload(input, type) {
+            if (input.files.length > 0) {
+                const zone = document.getElementById(type + '-upload-zone');
+                const status = document.getElementById(type + '-upload-status');
+                zone.style.borderColor = 'var(--accent-green)';
+                status.innerHTML = '<span style="color:#34d399;font-size:0.8rem">✅ ' + input.files[0].name + ' uploaded</span>';
+                showToast('Document uploaded — OCR processing...', 'info');
+                setTimeout(() => { showToast('OCR complete: Student ID recognized ✅', 'success'); }, 2000);
+            }
+        }
+
+        function formatAadhaar(el) {
+            let v = el.value.replace(/\D/g, '').substring(0, 12);
+            el.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+        }
+
+        function verifyID() {
+            const aadhaar = document.getElementById('aadhaar-input').value.replace(/\s/g, '');
+            if (aadhaar.length < 12) { showToast('Please enter a valid 12-digit Aadhaar number', 'warning'); return; }
+            showToast('Verifying documents...', 'info');
+            setTimeout(() => {
+                markLayer(2, true);
+                addScore('id', 30, 'prog-id', 'score-id');
+                showToast('ID & Aadhaar verified! Aadhaar masked & encrypted 🔒', 'success');
+                enablePanel(3);
+            }, 2000);
+        }
+
+        function checkInstitution() {
+            const val = document.getElementById('institution-select').value;
+            if (val) document.getElementById('institution-status').classList.remove('hidden');
+        }
+
+        function verifyInstitution() {
+            const inst = document.getElementById('institution-select').value;
+            const year = document.getElementById('year-select').value;
+            const course = document.getElementById('course-input').value;
+            if (!inst || !year || !course) { showToast('Please fill all institution details', 'warning'); return; }
+            showToast('Checking university database...', 'info');
+            setTimeout(() => {
+                markLayer(3, true);
+                addScore('inst', 25, 'prog-inst', 'score-inst');
+                showToast('Institution verified via API ✅', 'success');
+                enablePanel(4);
+            }, 1800);
+        }
+
+        function enableGeo() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(() => {
+                    markLayer(4, true);
+                    addScore('geo', 5, 'prog-geo', 'score-geo');
+                    showToast('Location verified — campus area detected 📍', 'success');
+                    enablePanel(5);
+                }, () => {
+                    showToast('Location access denied. Skipping...', 'warning');
+                    skipGeo();
+                });
+            } else { skipGeo(); }
+        }
+
+        function skipGeo() {
+            markLayer(4, true);
+            document.getElementById('lstatus-4').textContent = '⏭️ Skipped';
+            enablePanel(5);
+        }
+
+        function toggleConsent(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+
+        function completeVerification() {
+            const c1 = document.getElementById('consent-annual').classList.contains('active');
+            const c2 = document.getElementById('consent-data').classList.contains('active');
+            if (!c1 || !c2) { showToast('Please accept all consent items', 'warning'); return; }
+            addScore('consent', 15, 'prog-consent', 'score-consent');
+            markLayer(5, true);
+            State.set('verified', true);
+            showToast('🎉 Verification Complete! Trust Score: ' + currentScore, 'success');
+            setTimeout(() => {
+                showToast('Redirecting to AI Eligibility Check...', 'info');
+                setTimeout(() => { window.location.href = 'eligibility.html'; }, 1500);
+            }, 1500);
+        }
+    </script>
+</body>
+
+</html>

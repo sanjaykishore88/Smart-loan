@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial Education — SmartLoan</title>
+    <meta name="description"
+        content="Learn EMI basics, budgeting, credit scores, and more. Complete modules to earn badges and unlock higher loan limits." />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+        .edu-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            transition: var(--transition);
+            margin-bottom: 1.25rem;
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .module-header:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .module-num {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .module-num.done {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #fff;
+        }
+
+        .module-num.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--accent);
+            color: var(--accent-light);
+        }
+
+        .module-chevron {
+            margin-left: auto;
+            transition: transform 0.3s ease;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .module-chevron.open {
+            transform: rotate(180deg);
+        }
+
+        .module-body {
+            display: none;
+            padding: 0 2rem 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .module-body.open {
+            display: block;
+        }
+
+        .lesson-content {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .lesson-content strong {
+            color: var(--text-primary);
+        }
+
+        .lesson-content .highlight {
+            background: rgba(99, 102, 241, 0.08);
+            border-left: 3px solid var(--accent);
+            padding: 0.75rem 1rem;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 1rem 0;
+            font-style: italic;
+        }
+
+        .quiz-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .quiz-q {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quiz-opt {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: var(--transition);
+            background: var(--bg-card);
+        }
+
+        .quiz-opt:hover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.06);
+        }
+
+        .quiz-opt.correct {
+            border-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+        }
+
+        .quiz-opt.wrong {
+            border-color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+        }
+
+        .badge-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .badge-card.earned {
+            border-color: rgba(245, 158, 11, 0.4);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .badge-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            filter: grayscale(1);
+            transition: var(--transition);
+        }
+
+        .badge-card.earned .badge-icon {
+            filter: none;
+        }
+
+        .progress-sidebar {
+            position: sticky;
+            top: 88px;
+        }
+
+        .unlock-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .unlock-item.unlocked {
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        @media (max-width: 900px) {
+            .edu-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-sidebar {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-orbs"></div>
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">
+            <div class="nav-logo-icon">🎓</div>
+            <span class="nav-logo-text">SmartLoan</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="verify.html">Verify</a></li>
+            <li><a href="categories.html">Loan Types</a></li>
+            <li><a href="eligibility.html">AI Check</a></li>
+            <li><a href="loan.html">Apply</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="education.html" class="active">Learn</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+        <div class="nav-cta">
+            <span id="nav-trust-score" class="badge badge-green" style="display:none">0</span>
+        </div>
+        <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="../index.html">🏠 Home</a>
+        <a href="verify.html">🎓 Verify Identity</a>
+        <a href="categories.html">📋 Loan Categories</a>
+        <a href="eligibility.html">🤖 AI Eligibility</a>
+        <a href="loan.html">💰 Apply for Loan</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="education.html">📚 Financial Education</a>
+        <a href="about.html">ℹ️ About</a>
+    </div>
+
+    <div class="page-wrapper">
+        <section class="section">
+            <div class="section-header animate-fade-up">
+                <div class="eyebrow">Module 6 · Mandatory Learning</div>
+                <h1 class="heading-lg">Financial <span class="text-gradient">Education</span></h1>
+                <p class="text-muted mt-2">Complete all 5 modules to unlock your full loan limit. Learn before you
+                    borrow.</p>
+            </div>
+
+            <div class="edu-layout">
+                <!-- Left: Modules -->
+                <div>
+                    <!-- Module 1 -->
+                    <div class="module-card animate-on-scroll" id="mod-card-0">
+                        <div class="module-header" onclick="toggleModule(0)">
+                            <div class="module-num" id="mod-num-0">1</div>
+                            <div>
+                                <div style="font-weight:700">EMI Basics</div>
+                                <div class="text-muted text-xs">Equated Monthly Installments explained</div>
+                            </div>
+                            <span class="badge badge-primary" style="margin-left:auto;margin-right:0.75rem"
+                                id="mod-badge-0">Start</span>
+                            <span class="module-chevron" id="mod-chev-0">▼</span>
+                        </div>
+                        <div class="module-body" id="mod-body-0">
+                            <div class="lesson-content" style="margin-top:1.5rem">
+                                <strong>What is EMI?</strong><br />
+                                EMI (Equated Monthly Installment) is a fixed payment amount made by a borrower to a
+                                lender on a specified date each month. EMIs are used to pay off both interest and
+                                principal each month so that over a specified number of years, the loan is paid off in
+                                full.
+                                <div class="highlight">💡 Formula: EMI = P × r × (1+r)ⁿ / ((1+r)ⁿ - 1) where P =
+                                    Principal, r = monthly rate, n = months</div>
+                                <strong>Key Points:</strong>
+                                <ul style="margin-left:1.5rem;margin-top:0.5rem">
+                                    <li>Higher tenure = lower EMI but more total interest paid</li>
+                                    <li>Lower tenure = higher EMI but less total interest</li>
+                                    <li>Always check the total repayment amount, not just EMI</li>
+                                    <li>Missing EMI hurts your credit score significantly</li>
+                                </ul>
+                            </div>
+                            <div class="quiz-section">
+                                <div class="quiz-q">🧠 Quiz: If you borrow ₹5,000 for 30 days with a 3% processing fee,
+                                    how much do you repay?</div>
+                                <div class="quiz-options" id="quiz-0">
+                                    <div class="quiz-opt" onclick="answerQuiz(0, this, false)">A. ₹5,000 exactly</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(0, this, true)">B. ₹5,000 (fee deducted
+                                        upfront, repay principal)</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(0, this, false)">C. ₹5,150 (principal +
+                                        fee)</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(0, this, false)">D. ₹4,850 (only received
+                                        amount)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module 2 -->
+                    <div class="module-card animate-on-scroll delay-1" id="mod-card-1">
+                        <div class="module-header" onclick="toggleModule(1)">
+                            <div class="module-num" id="mod-num-1">2</div>
+                            <div>
+                                <div style="font-weight:700">Interest vs Penalty</div>
+                                <div class="text-muted text-xs">Understanding the real cost of borrowing</div>
+                            </div>
+                            <span class="badge badge-orange" style="margin-left:auto;margin-right:0.75rem"
+                                id="mod-badge-1">Start</span>
+                            <span class="module-chevron" id="mod-chev-1">▼</span>
+                        </div>
+                        <div class="module-body" id="mod-body-1">
+                            <div class="lesson-content" style="margin-top:1.5rem">
+                                <strong>Interest vs Late Penalty — Know the Difference</strong><br />
+                                <strong>Interest</strong> is the cost of borrowing money — it's agreed upon upfront and
+                                is predictable.
+                                <strong>Penalty</strong> is charged when you fail to repay on time — it's avoidable and
+                                can spiral out of control.
+                                <div class="highlight">⚠️ A ₹50/day penalty on a ₹5,000 loan for 10 days = ₹500 extra
+                                    (10% of principal!)</div>
+                                <strong>SmartLoan's Ethical Rules:</strong>
+                                <ul style="margin-left:1.5rem;margin-top:0.5rem">
+                                    <li>No compound penalties — penalty doesn't compound on itself</li>
+                                    <li>Maximum penalty cap: 5 days</li>
+                                    <li>Grace period available for genuine emergencies</li>
+                                    <li>No harassment recovery — ever</li>
+                                </ul>
+                            </div>
+                            <div class="quiz-section">
+                                <div class="quiz-q">🧠 Quiz: What is the maximum penalty you can be charged on SmartLoan?
+                                </div>
+                                <div class="quiz-options" id="quiz-1">
+                                    <div class="quiz-opt" onclick="answerQuiz(1, this, false)">A. Unlimited — depends on
+                                        how late you are</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(1, this, false)">B. 20% of the loan amount
+                                    </div>
+                                    <div class="quiz-opt" onclick="answerQuiz(1, this, true)">C. ₹50/day for maximum 5
+                                        days = ₹250</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(1, this, false)">D. Compound interest on
+                                        outstanding amount</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module 3 -->
+                    <div class="module-card animate-on-scroll delay-2" id="mod-card-2">
+                        <div class="module-header" onclick="toggleModule(2)">
+                            <div class="module-num" id="mod-num-2">3</div>
+                            <div>
+                                <div style="font-weight:700">BNPL Debt Traps</div>
+                                <div class="text-muted text-xs">Buy Now Pay Later — the hidden dangers</div>
+                            </div>
+                            <span class="badge badge-red" style="margin-left:auto;margin-right:0.75rem"
+                                id="mod-badge-2">Start</span>
+                            <span class="module-chevron" id="mod-chev-2">▼</span>
+                        </div>
+                        <div class="module-body" id="mod-body-2">
+                            <div class="lesson-content" style="margin-top:1.5rem">
+                                <strong>The BNPL Trap — Why "0% Interest" is Dangerous</strong><br />
+                                BNPL (Buy Now Pay Later) services seem convenient but can lead to serious debt traps,
+                                especially for students with irregular income.
+                                <div class="highlight">🚨 The average BNPL user has 3.8 active BNPL accounts
+                                    simultaneously — each with its own due date!</div>
+                                <strong>Warning Signs of a Debt Trap:</strong>
+                                <ul style="margin-left:1.5rem;margin-top:0.5rem">
+                                    <li>Using one loan to repay another</li>
+                                    <li>Multiple active credit lines simultaneously</li>
+                                    <li>Borrowing for non-essential purchases</li>
+                                    <li>Not knowing your total outstanding debt</li>
+                                </ul>
+                                <strong>SmartLoan's Protection:</strong> One active loan at a time. Period.
+                            </div>
+                            <div class="quiz-section">
+                                <div class="quiz-q">🧠 Quiz: Which is a sign of a BNPL debt trap?</div>
+                                <div class="quiz-options" id="quiz-2">
+                                    <div class="quiz-opt" onclick="answerQuiz(2, this, false)">A. Repaying your loan 5
+                                        days early</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(2, this, true)">B. Taking a new loan to
+                                        repay an existing one</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(2, this, false)">C. Borrowing only for
+                                        exam fees</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(2, this, false)">D. Having a Trust Score
+                                        above 70</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module 4 -->
+                    <div class="module-card animate-on-scroll" id="mod-card-3">
+                        <div class="module-header" onclick="toggleModule(3)">
+                            <div class="module-num" id="mod-num-3">4</div>
+                            <div>
+                                <div style="font-weight:700">Budgeting for Students</div>
+                                <div class="text-muted text-xs">The 50-30-20 rule and beyond</div>
+                            </div>
+                            <span class="badge badge-teal" style="margin-left:auto;margin-right:0.75rem"
+                                id="mod-badge-3">Start</span>
+                            <span class="module-chevron" id="mod-chev-3">▼</span>
+                        </div>
+                        <div class="module-body" id="mod-body-3">
+                            <div class="lesson-content" style="margin-top:1.5rem">
+                                <strong>The Student Budget Framework</strong><br />
+                                Managing money as a student is challenging but critical. The 50-30-20 rule is a great
+                                starting point:
+                                <div class="highlight">📊 50% Needs (rent, food, fees) · 30% Wants (entertainment,
+                                    shopping) · 20% Savings/Repayment</div>
+                                <strong>Student-Specific Tips:</strong>
+                                <ul style="margin-left:1.5rem;margin-top:0.5rem">
+                                    <li>Track every expense for 30 days — awareness is step 1</li>
+                                    <li>Set aside loan repayment amount immediately after receiving stipend</li>
+                                    <li>Use UPI transaction history as a free expense tracker</li>
+                                    <li>Emergency fund goal: ₹2,000 minimum before taking any loan</li>
+                                    <li>Meal planning saves ₹1,500–₹3,000/month on average</li>
+                                </ul>
+                            </div>
+                            <div class="quiz-section">
+                                <div class="quiz-q">🧠 Quiz: In the 50-30-20 rule, what does the 20% represent for a
+                                    student?</div>
+                                <div class="quiz-options" id="quiz-3">
+                                    <div class="quiz-opt" onclick="answerQuiz(3, this, false)">A. Entertainment and
+                                        shopping</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(3, this, false)">B. Food and rent</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(3, this, true)">C. Savings and loan
+                                        repayments</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(3, this, false)">D. College fees only
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module 5 -->
+                    <div class="module-card animate-on-scroll delay-1" id="mod-card-4">
+                        <div class="module-header" onclick="toggleModule(4)">
+                            <div class="module-num" id="mod-num-4">5</div>
+                            <div>
+                                <div style="font-weight:700">Credit Score Fundamentals</div>
+                                <div class="text-muted text-xs">Build your financial future from college</div>
+                            </div>
+                            <span class="badge badge-pink" style="margin-left:auto;margin-right:0.75rem"
+                                id="mod-badge-4">Start</span>
+                            <span class="module-chevron" id="mod-chev-4">▼</span>
+                        </div>
+                        <div class="module-body" id="mod-body-4">
+                            <div class="lesson-content" style="margin-top:1.5rem">
+                                <strong>Your Credit Score — Building It from Zero</strong><br />
+                                A credit score (CIBIL in India) ranges from 300–900. A score above 750 unlocks the best
+                                financial products. As a student, you're building this from scratch.
+                                <div class="highlight">🎯 Every on-time repayment on SmartLoan contributes to your credit
+                                    history. Start building now!</div>
+                                <strong>What Affects Your Score:</strong>
+                                <ul style="margin-left:1.5rem;margin-top:0.5rem">
+                                    <li><strong>35%</strong> — Payment history (most important!)</li>
+                                    <li><strong>30%</strong> — Credit utilization (don't max out)</li>
+                                    <li><strong>15%</strong> — Length of credit history</li>
+                                    <li><strong>10%</strong> — Credit mix</li>
+                                    <li><strong>10%</strong> — New credit inquiries</li>
+                                </ul>
+                            </div>
+                            <div class="quiz-section">
+                                <div class="quiz-q">🧠 Quiz: What is the most important factor in your credit score?
+                                </div>
+                                <div class="quiz-options" id="quiz-4">
+                                    <div class="quiz-opt" onclick="answerQuiz(4, this, false)">A. How many credit cards
+                                        you have</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(4, this, true)">B. Your payment history
+                                        (on-time repayments)</div>
+                                    <div class="quiz-opt" onclick="answerQuiz(4, this, false)">C. Your monthly income
+                                    </div>
+                                    <div class="quiz-opt" onclick="answerQuiz(4, this, false)">D. The bank you use</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Progress Sidebar -->
+                <div class="progress-sidebar">
+                    <div class="card card-glow mb-3">
+                        <h3 class="heading-sm mb-1 text-center">Learning Progress</h3>
+                        <div style="text-align:center;margin-bottom:1rem">
+                            <span style="font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:800"
+                                id="modules-done">0</span>
+                            <span class="text-muted"> / 5</span>
+                        </div>
+                        <div class="progress-wrap mb-3">
+                            <div class="progress-bar" id="edu-progress-bar" style="width:0%"></div>
+                        </div>
+                        <div id="edu-status-msg" class="text-center text-muted text-sm">Complete modules to unlock loan
+                            limits</div>
+                    </div>
+
+                    <!-- Badges -->
+                    <div class="card mb-3">
+                        <h3 class="heading-sm mb-3">🏆 Badges Earned</h3>
+                        <div class="grid-2" style="gap:0.75rem" id="badges-grid">
+                            <div class="badge-card" id="badge-0">
+                                <div class="badge-icon">📐</div>
+                                <div style="font-size:0.75rem;font-weight:600">EMI Master</div>
+                            </div>
+                            <div class="badge-card" id="badge-1">
+                                <div class="badge-icon">💰</div>
+                                <div style="font-size:0.75rem;font-weight:600">Cost Aware</div>
+                            </div>
+                            <div class="badge-card" id="badge-2">
+                                <div class="badge-icon">🛡️</div>
+                                <div style="font-size:0.75rem;font-weight:600">Trap Spotter</div>
+                            </div>
+                            <div class="badge-card" id="badge-3">
+                                <div class="badge-icon">📊</div>
+                                <div style="font-size:0.75rem;font-weight:600">Budget Pro</div>
+                            </div>
+                            <div class="badge-card" id="badge-4">
+                                <div class="badge-icon">⭐</div>
+                                <div style="font-size:0.75rem;font-weight:600">Credit Star</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loan Limit Unlocks -->
+                    <div class="card">
+                        <h3 class="heading-sm mb-3">🔓 Loan Limit Unlocks</h3>
+                        <div class="unlock-item" id="unlock-0">
+                            <span>🔒</span><span style="font-size:0.8rem">0 modules — ₹500 limit</span>
+                        </div>
+                        <div class="unlock-item" id="unlock-1">
+                            <span>🔒</span><span style="font-size:0.8rem">1 module — ₹2,000 limit</span>
+                        </div>
+                        <div class="unlock-item" id="unlock-2">
+                            <span>🔒</span><span style="font-size:0.8rem">2 modules — ₹4,000 limit</span>
+                        </div>
+                        <div class="unlock-item" id="unlock-3">
+                            <span>🔒</span><span style="font-size:0.8rem">3 modules — ₹6,000 limit</span>
+                        </div>
+                        <div class="unlock-item" id="unlock-4">
+                            <span>🔒</span><span style="font-size:0.8rem">4 modules — ₹8,000 limit</span>
+                        </div>
+                        <div class="unlock-item" id="unlock-5">
+                            <span>🔒</span><span style="font-size:0.8rem">5 modules — ₹10,000 limit 🎉</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>© 2026 SmartLoan · <a href="../index.html">Home</a> · <a href="about.html">About</a></p>
+    </footer>
+    <div id="toast-container"></div>
+    <script src="../js/app.js"></script>
+    <script>
+        let completed = [];
+        const limits = [500, 2000, 4000, 6000, 8000, 10000];
+
+        function loadProgress() {
+            const ep = State.get('educationProgress', { completed: [], badges: [] });
+            completed = ep.completed || [];
+            updateUI();
+        }
+
+        function updateUI() {
+            const count = completed.length;
+            document.getElementById('modules-done').textContent = count;
+            document.getElementById('edu-progress-bar').style.width = (count / 5 * 100) + '%';
+            const msgs = ['Start learning to unlock loans!', 'Great start! Keep going!', 'Halfway there! 🚀', 'Almost done!', 'One more to go!', '🎉 All modules complete! Full limit unlocked!'];
+            document.getElementById('edu-status-msg').textContent = msgs[count] || msgs[0];
+
+            completed.forEach(i => {
+                document.getElementById('mod-num-' + i).className = 'module-num done';
+                document.getElementById('mod-num-' + i).textContent = '✓';
+                document.getElementById('mod-badge-' + i).textContent = '✅ Done';
+                document.getElementById('mod-badge-' + i).className = 'badge badge-green';
+                document.getElementById('badge-' + i).classList.add('earned');
+                document.getElementById('mod-card-' + i).style.borderColor = 'rgba(16,185,129,0.3)';
+            });
+
+            for (let i = 0; i <= count; i++) {
+                const el = document.getElementById('unlock-' + i);
+                if (el) {
+                    el.classList.add('unlocked');
+                    el.querySelector('span').textContent = '🔓';
+                }
+            }
+        }
+
+        function toggleModule(idx) {
+            const body = document.getElementById('mod-body-' + idx);
+            const chev = document.getElementById('mod-chev-' + idx);
+            const isOpen = body.classList.contains('open');
+            document.querySelectorAll('.module-body').forEach(b => b.classList.remove('open'));
+            document.querySelectorAll('.module-chevron').forEach(c => c.classList.remove('open'));
+            if (!isOpen) { body.classList.add('open'); chev.classList.add('open'); }
+            if (!completed.includes(idx)) {
+                document.getElementById('mod-num-' + idx).className = 'module-num active';
+            }
+        }
+
+        function answerQuiz(modIdx, el, isCorrect) {
+            const opts = document.querySelectorAll('#quiz-' + modIdx + ' .quiz-opt');
+            opts.forEach(o => o.style.pointerEvents = 'none');
+            el.classList.add(isCorrect ? 'correct' : 'wrong');
+            if (!isCorrect) {
+                opts.forEach(o => { if (o.onclick.toString().includes('true')) o.classList.add('correct'); });
+                showToast('Not quite! Review the lesson and try again.', 'warning');
+                setTimeout(() => {
+                    opts.forEach(o => { o.classList.remove('correct', 'wrong'); o.style.pointerEvents = 'auto'; });
+                }, 2000);
+                return;
+            }
+            showToast('🎉 Correct! Module ' + (modIdx + 1) + ' completed!', 'success');
+            if (!completed.includes(modIdx)) {
+                completed.push(modIdx);
+                const ep = State.get('educationProgress', { completed: [], badges: [] });
+                ep.completed = completed;
+                State.set('educationProgress', ep);
+                updateUI();
+                if (completed.length === 5) {
+                    setTimeout(() => showToast('🏆 All 5 modules complete! Full ₹10,000 loan limit unlocked!', 'success', 6000), 1000);
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            document.getElementById('hamburger')?.addEventListener('click', () => {
+                document.getElementById('mobile-nav')?.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+
+</html>
